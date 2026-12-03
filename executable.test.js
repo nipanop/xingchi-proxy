@@ -12,7 +12,7 @@ test("Windows standalone executable setup and background lifecycle", { skip: !pr
   const port = portServer.address().port; await new Promise(resolve => portServer.close(resolve));
   const env = { ...process.env, PORT: String(port), XINGCHI_API_KEY: "mock-executable-key", PROXY_API_KEY: "mock-local-token" };
   const options = { env, encoding: "utf8", timeout: 15000, windowsHide: true };
-  assert.match(execFileSync(exe, ["--version"], options), /1.2.0/);
+  assert.match(execFileSync(exe, ["--version"], options), /1.2.1/);
   assert.match(execFileSync(exe, ["--setup", "--client", "proxy-only"], options), /No client configuration/);
   const child = spawn(exe, ["--background"], { env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
   let output = ""; let errors = "";

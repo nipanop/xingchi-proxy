@@ -58,7 +58,7 @@ async function main() {
   if (args.includes("--help")) {
     console.log("Xingchi Proxy\nDouble-click: setup, choose a client, then start headless.\n--setup [--client opencode|codex|claude|custom|proxy-only]\n--serve       Run in the foreground\n--background  Start without a console window\n--status      Check local health\n--version     Print version"); return;
   }
-  if (args.includes("--version")) { console.log("Xingchi Proxy 1.2.0"); return; }
+  if (args.includes("--version")) { console.log("Xingchi Proxy 1.2.1"); return; }
   if (args.includes("--serve")) { serve(); return; }
   if (args.includes("--status")) { load(); console.log(JSON.stringify(await (await fetch(`http://127.0.0.1:${config().port}/health`, { signal: AbortSignal.timeout(5000) })).json())); return; }
   if (args.includes("--background")) { await background(); return; }
