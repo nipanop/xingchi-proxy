@@ -1,0 +1,9 @@
+{
+  "name": "xingchi-proxy",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Headless Xingchi proxy with selectable client connections",
+  "engines": { "node": ">=22" },
+  "scripts": { "setup": "node app.js --setup", "start": "node app.js --serve", "build": "node build.js", "test": "node --test", "check:release": "node check-release.js" },
+  "files": ["server.js", "setup.js", "README.md", ".env.example", "Dockerfile", "compose.yaml", "background.js"]
+}

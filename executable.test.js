@@ -1,0 +1,30 @@
+"use strict";
+const { test } = require("node:test");
+const assert = require("node:assert/strict");
+const { spawn, execFileSync } = require("node:child_process");
+const http = require("node:http");
+const { once } = require("node:events");
+const path = require("node:path");
+
+test("Windows standalone executable setup and background lifecycle", { skip: !process.env.TEST_EXE }, async t => {
+  const exe = path.resolve(process.env.TEST_EXE);
+  const portServer = http.createServer(); portServer.listen(0, "127.0.0.1"); await once(portServer, "listening");
+  const port = portServer.address().port; await new Promise(resolve => portServer.close(resolve));
+  const env = { ...process.env, PORT: String(port), XINGCHI_API_KEY: "mock-executable-key", PROXY_API_KEY: "mock-local-token" };
+  const options = { env, encoding: "utf8", timeout: 15000, windowsHide: true };
+  assert.match(execFileSync(exe, ["--version"], options), /1.2.0/);
+  assert.match(execFileSync(exe, ["--setup", "--client", "proxy-only"], options), /No client configuration/);
+  const child = spawn(exe, ["--background"], { env, windowsHide: true, stdio: ["ignore", "pipe", "pipe"] });
+  let output = ""; let errors = "";
+  child.stdout.on("data", data => { output += data; }); child.stderr.on("data", data => { errors += data; });
+  const timeout = setTimeout(() => child.kill(), 15000); t.after(() => clearTimeout(timeout));
+  const [code] = await once(child, "exit");
+  const pid = Number(output.match(/PID (\d+)/)?.[1]);
+  if (pid) t.after(() => { try { process.kill(pid); } catch {} });
+  assert.equal(code, 0, errors + output); assert.ok(pid);
+  assert.match(output, /Health check passed/);
+  const response = await fetch(`http://127.0.0.1:${port}/health`);
+  assert.deepEqual(await response.json(), { ok: true, configured: true });
+  assert.equal((await fetch(`http://127.0.0.1:${port}/v1/models`)).status, 401);
+  assert.match(execFileSync(exe, ["--status"], options), /"configured":true/);
+});

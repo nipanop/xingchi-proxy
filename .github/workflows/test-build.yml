@@ -1,0 +1,32 @@
+name: Test and build Windows executable
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26.7.0'
+      - run: node --test
+      - run: node build.js
+      - run: node check-release.js
+      - run: node --test executable.test.js
+        env:
+          TEST_EXE: dist/XingchiProxy.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: XingchiProxy-windows-x64
+          path: |
+            dist/XingchiProxy.exe
+            dist/SHA256SUMS.txt
+            dist/README.md
+            dist/.env.example
+            dist/LICENSE
+            dist/NODE-LICENSE.txt
+          include-hidden-files: true

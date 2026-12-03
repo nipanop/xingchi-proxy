@@ -1,0 +1,10 @@
+.env
+*.log
+*.pid
+node_modules/
+*.zip
+claude-settings.local.json
+connections.local/
+dist/
+build/
+*.exe
