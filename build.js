@@ -12,8 +12,8 @@ const bundle = `"use strict";\nconst builtinRequire=require;const directory=requ
 fs.writeFileSync(path.join(build, "bundle.cjs"), bundle);
 const output = path.join(dist, process.platform === "win32" ? "XingchiProxy.exe" : "xingchi-proxy");
 const cfg = path.join(build, "sea.json");
-fs.writeFileSync(cfg, JSON.stringify({ main: path.join(build, "bundle.cjs"), output, disableExperimentalSEAWarning: true, useCodeCache: false, useSnapshot: false, execArgvExtension: "none" }));
-execFileSync(process.execPath, ["--build-sea", cfg], { stdio: "inherit" });
+fs.writeFileSync(cfg, JSON.stringify({ main: "build/bundle.cjs", output: path.relative(root, output), disableExperimentalSEAWarning: true, useCodeCache: false, useSnapshot: false, execArgvExtension: "none" }));
+execFileSync(process.execPath, ["--build-sea", "build/sea.json"], { cwd: root, stdio: "inherit" });
 for (const file of ["README.md", ".env.example", "LICENSE", "NODE-LICENSE.txt"]) fs.copyFileSync(path.join(root, file), path.join(dist, file));
 const hash = require("node:crypto").createHash("sha256").update(fs.readFileSync(output)).digest("hex");
 fs.writeFileSync(path.join(dist, "SHA256SUMS.txt"), `${hash}  ${path.basename(output)}\n`);

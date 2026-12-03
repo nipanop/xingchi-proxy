@@ -9,5 +9,13 @@ for (const file of files) {
   if (secret.test(fs.readFileSync(file, "utf8"))) throw new Error(`Credential pattern found in ${file}`);
 }
 const exe = "dist/XingchiProxy.exe";
-if (fs.existsSync(exe) && secret.test(fs.readFileSync(exe).toString("latin1"))) throw new Error("Credential pattern found in executable");
+if (fs.existsSync(exe)) {
+  const bytes = fs.readFileSync(exe);
+  if (secret.test(bytes.toString("latin1"))) throw new Error("Credential pattern found in executable");
+  for (const value of [process.env.USERPROFILE, process.env.HOME].filter(v => v && v.length > 3)) {
+    for (const candidate of [value, value.replaceAll("\\", "/")]) {
+      if (bytes.includes(Buffer.from(candidate)) || bytes.includes(Buffer.from(candidate, "utf16le"))) throw new Error("Local build profile path found in executable");
+    }
+  }
+}
 console.log(`Privacy scan passed: ${files.length} tracked files${fs.existsSync(exe) ? " and Windows executable" : ""}.`);
